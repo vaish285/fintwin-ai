@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinTwin AI – Your Financial Guardian</title>
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css?v=8">
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo" onclick="goTo('home')">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+        <path d="M11 2L3 6v5c0 4.418 3.358 8.55 8 9.5C16.642 19.55 20 15.418 20 11V6L11 2z" fill="url(#navGrad)"
+          opacity="0.9" />
+        <path d="M8 11l2 2 4-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        <defs>
+          <linearGradient id="navGrad" x1="0" y1="0" x2="22" y2="22">
+            <stop stop-color="#4f8ef7" />
+            <stop offset="1" stop-color="#9b6dff" />
+          </linearGradient>
+        </defs>
+      </svg>
+      FinTwin AI
+    </div>
+    <div class="nav-links">
+      <button class="nav-link active" id="nl-home" onclick="goTo('home')">🏠 Home</button>
+      <button class="nav-link" id="nl-budget" onclick="goTo('budget')">💰 Setup</button>
+      <button class="nav-link" id="nl-dashboard" onclick="goTo('dashboard')" disabled>📊 Dashboard</button>
+      <button class="nav-link" id="nl-add" onclick="goTo('add')" disabled>➕ Add Expense</button>
+      <button class="nav-link" id="nl-insights" onclick="goTo('insights')" disabled>🔮 Insights</button>
+    </div>
+    <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle Light/Dark Mode">
+      <span id="theme-icon">☀️</span>
+    </button>
+  </nav>
+
+  <!-- ALERT BANNER -->
+  <div id="alert-banner">
+    <div class="alert-text">🚨 <span id="alert-text-content">Warning: You've exceeded your budget!</span></div>
+    <button class="alert-close" onclick="dismissAlert()">✕</button>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- PAGE: HOME -->
+  <div class="page active" id="page-home">
+    <div class="hero-page hero">
+      <div class="hero-bg-mesh"></div>
+      <div class="hero-grid-bg"></div>
+      <!-- Floating orbs -->
+      <div class="hero-orb hero-orb-1"></div>
+      <div class="hero-orb hero-orb-2"></div>
+      <div class="hero-orb hero-orb-3"></div>
+      <div class="hero-content">
+        <div class="hero-badge"><span class="live-dot"></span>FinTwin AI · Guardian Engine v3.0 · Live</div>
+        <h1>Your Personal<br><span class="g1">Financial</span> <span class="g2">Guardian</span><br>from the <span
+            class="g1">Future</span></h1>
+        <p class="hero-sub">FinTwin's AI monitors your money in real-time, predicts your trajectory to 2034, and
+          delivers brutal reality checks before you make expensive mistakes.</p>
+        <div class="hero-btns">
+          <button class="btn-glow" onclick="goTo('budget')">⚡ Start My Financial Twin</button>
+        </div>
+        <!-- Live stats bar -->
+        <div class="hero-stats-bar">
+          <div class="hero-stat-item">
+            <div class="hero-stat-num">₹∞</div>
+            <div class="hero-stat-lbl">Wealth Protected</div>
+          </div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat-item">
+            <div class="hero-stat-num">2034</div>
+            <div class="hero-stat-lbl">Temporal Range</div>
+          </div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat-item">
+            <div class="hero-stat-num">100%</div>
+            <div class="hero-stat-lbl">AI Accuracy</div>
+          </div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat-item">
+            <div class="hero-stat-num">8</div>
+            <div class="hero-stat-lbl">Categories Tracked</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: BUDGET SETUP -->
+  <div class="page" id="page-budget">
+    <div class="page-inner">
+      <div class="page-header">
+        <div class="page-tag">// plan · allocate · control</div>
+        <div class="page-title">Budget Setup & Allocation</div>
+        <div class="page-sub">Define your monthly income and set per-category spending limits. All fields are required.
+        </div>
+      </div>
+
+      <div class="grid-60-40" style="margin-bottom:24px">
+        <!-- INCOME CARD -->
+        <div class="card card--form">
+          <div class="card-section-header">
+            <div class="card-section-icon">💼</div>
+            <div>
+              <div class="card-section-title">Monthly Income & Budget</div>
+              <div class="card-section-sub">Your total spending envelope for this cycle</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="form-label">Total Monthly Budget</div>
+            <div class="input-prefix">
+              <div class="prefix-badge">₹</div>
+              <input type="number" class="form-input" id="b-total" placeholder="e.g. 50000" min="100">
+            </div>
+            <div class="form-hint">This is the ceiling. Every rupee over this is a failure mode.</div>
+          </div>
+        </div>
+
+        <!-- ALLOCATION SUMMARY -->
+        <div class="card card--summary">
+          <div class="card-label">Allocation Live Preview</div>
+          <div class="budget-summary-rows">
+            <div class="budget-summary-row">
+              <span class="bsr-label">Total Budget</span>
+              <span class="bsr-value" id="bs-total">₹0</span>
+            </div>
+            <div class="budget-summary-row">
+              <span class="bsr-label">Allocated</span>
+              <span class="bsr-value" id="bs-allocated">₹0</span>
+            </div>
+            <div class="budget-summary-row bsr-final">
+              <span class="bsr-label" id="bs-surplus-label">Unallocated</span>
+              <span class="bsr-value bsr-value--green" id="bs-surplus">₹0</span>
+            </div>
+          </div>
+          <div class="allocation-bar-wrap">
+            <div class="allocation-bar" id="allocation-bar"></div>
+          </div>
+          <p id="setup-error" style="color:var(--danger); font-size: 0.8rem; margin-top: 12px;" class="hidden">
+            Categories exceed total budget!</p>
+          <button class="btn-primary" style="width:100%; margin-top: 20px" onclick="saveBudget()">💾 Confirm Budget &
+            Unlock Dashboard</button>
+        </div>
+      </div>
+
+      <!-- CATEGORY ALLOCATIONS -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px">
+          <div>
+            <div class="card-label">Category Allocations</div>
+            <div style="font-size:0.82rem;color:var(--text2);margin-top:4px">Every category must have a value greater
+              than ₹0.</div>
+          </div>
+          <div class="badge badge-blue">All Required</div>
+        </div>
+        <div class="grid-2">
+          <div class="budget-progress-card">
+            <div class="budget-row">
+              <div class="budget-cat-name"><span class="cat-dot-lg" style="background:#9b6dff"></span>🍕 Food</div>
+              <input type="number" id="cat-food" value="0" class="form-input cat-input" placeholder="₹0">
+            </div>
+          </div>
+          <div class="budget-progress-card">
+            <div class="budget-row">
+              <div class="budget-cat-name"><span class="cat-dot-lg" style="background:#4f8ef7"></span>🚗 Travel</div>
+              <input type="number" id="cat-travel" value="0" class="form-input cat-input" placeholder="₹0">
+            </div>
+          </div>
+          <div class="budget-progress-card">
+            <div class="budget-row">
+              <div class="budget-cat-name"><span class="cat-dot-lg" style="background:#ffc843"></span>🛍️ Shopping</div>
+              <input type="number" id="cat-shopping" value="0" class="form-input cat-input" placeholder="₹0">
+            </div>
+          </div>
+          <div class="budget-progress-card">
+            <div class="budget-row">
+              <div class="budget-cat-name"><span class="cat-dot-lg" style="background:#ffbe3d"></span>🎉 Entertainment
+              </div>
+              <input type="number" id="cat-entertainment" value="0" class="form-input cat-input" placeholder="₹0">
+            </div>
+          </div>
+          <div class="budget-progress-card">
+            <div class="budget-row">
+              <div class="budget-cat-name"><span class="cat-dot-lg" style="background:#00e5a0"></span>⚡ Bills</div>
+              <input type="number" id="cat-bills" value="0" class="form-input cat-input" placeholder="₹0">
+            </div>
+          </div>
+          <div class="budget-progress-card">
+            <div class="budget-row">
+              <div class="budget-cat-name"><span class="cat-dot-lg" style="background:#ff5f7e"></span>❤️ Love</div>
+              <input type="number" id="cat-love" value="0" class="form-input cat-input" placeholder="₹0">
+            </div>
+          </div>
+          <div class="budget-progress-card">
+            <div class="budget-row">
+              <div class="budget-cat-name"><span class="cat-dot-lg" style="background:#00c8ff"></span>🏥 Hospital</div>
+              <input type="number" id="cat-hospital" value="0" class="form-input cat-input" placeholder="₹0">
+            </div>
+          </div>
+          <div class="budget-progress-card">
+            <div class="budget-row">
+              <div class="budget-cat-name"><span class="cat-dot-lg" style="background:#7a9acc"></span>📦 Other</div>
+              <input type="number" id="cat-other" value="0" class="form-input cat-input" placeholder="₹0">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: DASHBOARD -->
+  <div class="page" id="page-dashboard">
+    <div class="page-inner">
+      <div class="page-header">
+        <div class="page-tag">// overview · live data · real-time</div>
+        <div class="page-title">Financial Dashboard</div>
+        <div class="page-sub">Your complete financial picture, live and updated every time you log an expense.</div>
+      </div>
+
+      <!-- KPI ROW -->
+      <div class="kpi-grid" style="margin-bottom:24px">
+        <div class="kpi-card kpi-green">
+          <div class="kpi-icon">💰</div>
+          <div class="kpi-body">
+            <div class="kpi-label">Total Budget</div>
+            <div class="kpi-value" id="d-income">₹0</div>
+            <div class="kpi-sub">This month's ceiling</div>
+          </div>
+        </div>
+        <div class="kpi-card kpi-red">
+          <div class="kpi-icon">🔥</div>
+          <div class="kpi-body">
+            <div class="kpi-label">Total Spent</div>
+            <div class="kpi-value" id="d-spent">₹0</div>
+            <div class="kpi-sub" id="d-spent-pct">0% of budget</div>
+          </div>
+          <div class="kpi-sparkbar" id="kpi-bar"></div>
+        </div>
+        <div class="kpi-card kpi-blue">
+          <div class="kpi-icon">🛡️</div>
+          <div class="kpi-body">
+            <div class="kpi-label">Remaining</div>
+            <div class="kpi-value" id="d-remaining">₹0</div>
+            <div class="kpi-sub" id="d-remaining-sub">Balance left</div>
+          </div>
+        </div>
+        <div class="kpi-card kpi-teal">
+          <div class="kpi-icon">📅</div>
+          <div class="kpi-body">
+            <div class="kpi-label">Safe Daily Limit</div>
+            <div class="kpi-value" id="d-daily-limit">₹0</div>
+            <div class="kpi-sub" id="daily-sub">To stay on track</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHART + AI PREDICTION -->
+      <div class="grid-60-40" style="margin-bottom:24px">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+            <div>
+              <div class="card-label">Spending Breakdown</div>
+              <div style="font-size:0.8rem;color:var(--text2);margin-top:3px">By category · this cycle</div>
+            </div>
+          </div>
+          <div class="chart-wrapper" style="height:260px"><canvas id="chart-donut"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-label" style="margin-bottom:16px">🤖 AI Prediction Engine</div>
+          <div class="daily-card">
+            <div class="daily-amount" id="dash-prediction" style="font-size:1.8rem">...</div>
+            <div class="daily-sub">AI Engine Prediction</div>
+          </div>
+          <div
+            style="margin-top:20px;font-size:0.78rem;color:var(--text3);font-family:var(--font-mono);line-height:1.6">
+            Based on your current spending velocity and historical pattern analysis.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: ADD EXPENSE -->
+  <div class="page" id="page-add">
+    <div class="page-inner">
+      <div class="page-header">
+        <div class="page-tag">// log · track · analyze</div>
+        <div class="page-title">Add Expense</div>
+        <div class="page-sub">Log a new expense. FinTwin will instantly analyze its impact and notify you if something
+          feels off.</div>
+      </div>
+      <div class="grid-60-40">
+        <div>
+          <div class="card card--form" style="margin-bottom:20px">
+            <div class="card-section-header">
+              <div class="card-section-icon">➕</div>
+              <div>
+                <div class="card-section-title">New Expense Entry</div>
+                <div class="card-section-sub">Every rupee counts. Log it precisely.</div>
+              </div>
+            </div>
+            <form id="add-form">
+              <div class="form-group">
+                <div class="form-label">💬 Expense Name</div>
+                <input type="text" class="form-input" id="exp-name" placeholder="e.g. Netflix, Uber, Groceries"
+                  required>
+                <div class="form-hint">Be specific — the AI uses this to verify your category choice.</div>
+              </div>
+              <div class="form-group">
+                <div class="form-label">💸 Amount</div>
+                <div class="input-prefix">
+                  <div class="prefix-badge">₹</div>
+                  <input type="number" class="form-input" id="exp-amount" placeholder="0" min="1" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <div class="form-label">🏷️ Category</div>
+                <select class="form-input" id="exp-category" required>
+                  <option value="Food">🍔 Food</option>
+                  <option value="Travel">🚗 Travel</option>
+                  <option value="Shopping">🛍️ Shopping</option>
+                  <option value="Entertainment">🎉 Entertainment</option>
+                  <option value="Bills">⚡ Bills</option>
+                  <option value="Love">❤️ Love</option>
+                  <option value="Hospital">🏥 Hospital</option>
+                  <option value="Other">📦 Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <div class="form-label">📅 Date</div>
+                <input type="date" class="form-input" id="exp-date" required>
+              </div>
+              <button type="submit" class="btn-primary" style="width:100%">➕ Log Expense</button>
+            </form>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+              <div
+                style="width:38px;height:38px;border-radius:12px;background:rgba(79,142,247,0.1);border:1px solid rgba(79,142,247,0.2);display:flex;align-items:center;justify-content:center;font-size:1.1rem">
+                🤖</div>
+              <div>
+                <div style="font-weight:700;font-size:0.9rem">Instant AI Feedback</div>
+                <div style="font-size:0.74rem;color:var(--text2)">Analyzed by FinTwin in real-time</div>
+              </div>
+            </div>
+            <div class="roast-box" id="impact-roast" style="display:none;">
+              <!-- AI dynamic roast goes here -->
+            </div>
+            <div id="roast-placeholder"
+              style="font-size:0.82rem;color:var(--text3);font-family:var(--font-mono);line-height:1.7">Add an expense
+              to trigger AI analysis. Future You will comment on your financial choices.</div>
+          </div>
+
+          <!-- RECENT EXPENSES -->
+          <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+              <div>
+                <div class="card-label">Recent Expenses</div>
+                <div style="font-size:0.76rem;color:var(--text2);margin-top:2px">Your latest spending activity</div>
+              </div>
+              <span class="badge badge-blue" id="exp-count">0 entries</span>
+            </div>
+            <div class="recent-expenses" id="recent-expenses-list">
+              <div
+                style="font-size:0.82rem;color:var(--text3);text-align:center;padding:20px;font-family:var(--font-mono)">
+                No expenses logged yet.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: INSIGHTS -->
+  <div class="page" id="page-insights">
+    <div class="page-inner">
+      <div class="page-header">
+        <div class="page-tag">// ai analysis · predictions · future</div>
+        <div class="page-title">AI Insights & Roasts</div>
+        <div class="page-sub">Your financial twin has been analyzing your patterns.</div>
+      </div>
+
+      <!-- FUTURE PREDICTION + FUTURE YOU -->
+      <div class="grid-60-40" style="margin-bottom:24px; gap: 24px;">
+        <!-- TEMPORAL TERMINAL -->
+        <div>
+          <div class="future-terminal" id="future-terminal">
+            <div class="terminal-header">
+              <div class="terminal-dots"><span></span><span></span><span></span></div>
+              <div class="terminal-title">REALTIME_TEMPORAL_LINK_v4.2</div>
+              <div class="terminal-status"><span class="live-dot" id="link-dot"></span> <span
+                  id="future-status">STABLE</span></div>
+            </div>
+            <div class="terminal-body" id="future-body">
+              <div class="term-line"><span class="term-prompt">></span> <span class="term-dim">SYNC_ID:</span> <span
+                  class="term-user">TEMPORAL_08X</span></div>
+              <div class="term-line"><span class="term-prompt">></span> <span class="term-dim">EMOTIONAL_SYNC:</span>
+                <span id="future-mood-badge" class="term-mood">CALCULATING...</span></div>
+              <div class="term-line"><span class="term-prompt">></span> <span class="term-dim">PROJECTED_BALANCE:</span>
+                <span id="future-balance-text" class="term-mood" style="color:var(--accent3)">₹0</span></div>
+
+              <div class="term-msg-box">
+                <div id="future-opening-msg">Initiating neural link...</div>
+                <div class="terminal-sparkline-wrap">
+                  <canvas id="future-sparkline" width="300" height="60"></canvas>
+                  <div class="sparkline-label">TEMPORAL_WEALTH_TRAJECTORY</div>
+                </div>
+              </div>
+
+              <div class="brutal-truth-container hidden" id="future-roast-box">
+                <div class="brutal-header">
+                  <span class="brutal-icon">💀</span> THE BRUTAL TRUTH
+                </div>
+                <p id="future-roast-content"></p>
+              </div>
+
+              <div class="term-line mt-12"><span class="term-prompt">></span> <span class="term-dim">WARNING:</span>
+                <span id="future-warning-text" class="term-warning-msg">ANALYZING...</span></div>
+              <div class="term-line mt-12"><span class="term-prompt">></span> <span class="term-dim">VERDICT:</span>
+                <span id="future-verdict-text" class="term-final-verdict">SYSTEM_IDLE</span></div>
+            </div>
+            <div class="scanlines"></div>
+          </div>
+        </div>
+
+        <!-- GUILT METER & KPI -->
+        <div style="display:flex; flex-direction:column; gap:20px;">
+          <div class="card guilt-card">
+            <div class="card-label">🧠 Behavioral Guilt Index</div>
+            <div class="guilt-meter-wrap">
+              <svg class="guilt-svg" viewBox="0 0 100 100">
+                <circle class="guilt-bg" cx="50" cy="50" r="45"></circle>
+                <circle class="guilt-fill" cx="50" cy="50" r="45" id="guilt-gauge"></circle>
+              </svg>
+              <div class="guilt-value" id="guilt-score-text">0%</div>
+            </div>
+            <div style="text-align:center; font-size:0.75rem; color:var(--text3); margin-top:10px;">Emotional burden of
+              current spending velocity.</div>
+          </div>
+
+          <div class="card" style="background:var(--surface2)">
+            <div class="card-label">🗓️ Projected Cycle End Balance</div>
+            <div style="font-size:2rem; font-weight:900; color:var(--accent3); margin:10px 0;" id="kpi-future-balance">
+              ₹0</div>
+            <div style="font-size:0.72rem; color:var(--text3)">Current velocity analysis. Wealth preservation
+              trajectory.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TEMPORAL CHAT - FULL WIDTH INTERFACE -->
+      <div class="chat-terminal-container">
+        <div class="future-terminal chat-terminal">
+          <div class="terminal-header">
+            <div class="terminal-dots"><span></span><span></span><span></span></div>
+            <div class="terminal-title">FUTURE_YOU_REALITY_CHECK_CONSOLE</div>
+            <div class="terminal-status"><span class="live-dot"></span> ENCRYPTED_CHANNEL</div>
+          </div>
+          <div class="terminal-body chat-body" id="chat-history">
+            <div class="chat-msg system">Temporal link active. Reality check interface ready.</div>
+            <div class="chat-msg bot">
+              <span class="chat-sender">FUTURE_YOU: ></span> I'm watching. Ask me if that thing you want is worth our
+              future.
+            </div>
+          </div>
+          <div class="chat-input-area">
+            <span class="chat-prompt">></span>
+            <input type="text" id="chat-input" placeholder="Price check: 'Should I buy a watch for 500?'"
+              onkeydown="if(event.key==='Enter') sendChatMessage()">
+            <button class="chat-send-btn" onclick="sendChatMessage()">EXECUTE</button>
+          </div>
+          <div class="scanlines"></div>
+        </div>
+      </div>
+
+      <!-- ACTIONABLE INSIGHTS SECTION -->
+      <div class="page-header" style="margin-top: 40px;">
+        <div class="page-tag">// intelligence · execution · wealth</div>
+        <div class="page-title">Actionable Strategies</div>
+        <div class="page-sub">Direct commands from your future self to maximize your Net Worth.</div>
+      </div>
+
+      <div class="grid-4" id="suggestions-container">
+        <!-- Dynamic suggestion cards go here -->
+      </div>
+
+
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="app.js?v=8"></script>
+</body>
+
+</html>

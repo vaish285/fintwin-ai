@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTwin AI – Your Financial Guardian</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="goTo('home')">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+      <path d="M11 2L3 6v5c0 4.418 3.358 8.55 8 9.5C16.642 19.55 20 15.418 20 11V6L11 2z" fill="url(#navGrad)" opacity="0.9"/>
+      <path d="M8 11l2 2 4-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <defs><linearGradient id="navGrad" x1="0" y1="0" x2="22" y2="22"><stop stop-color="#4f8ef7"/><stop offset="1" stop-color="#9b6dff"/></linearGradient></defs>
+    </svg>
+    FinTwin AI
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active" id="nl-home" onclick="goTo('home')">🏠 Home</button>
+    <button class="nav-link" id="nl-budget" onclick="goTo('budget')">💰 Setup</button>
+    <button class="nav-link" id="nl-dashboard" onclick="goTo('dashboard')" disabled>📊 Dashboard</button>
+    <button class="nav-link" id="nl-add" onclick="goTo('add')" disabled>➕ Add Expense</button>
+    <button class="nav-link" id="nl-insights" onclick="goTo('insights')" disabled>🔮 Insights</button>
+  </div>
+</nav>
+
+<!-- ALERT BANNER -->
+<div id="alert-banner">
+  <div class="alert-text">🚨 <span id="alert-text-content">Warning: You've exceeded your budget!</span></div>
+  <button class="alert-close" onclick="dismissAlert()">✕</button>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- PAGE: HOME -->
+<div class="page active" id="page-home">
+  <div class="hero-page">
+    <div class="hero-bg-mesh"></div>
+    <div class="hero-grid-bg"></div>
+    <div class="hero-content">
+      <div class="hero-badge"><span class="live-dot"></span>AI Guardian Engine v3.0 · Live</div>
+      <h1>Your Personal<br><span class="g1">Financial</span> <span class="g2">Guardian</span><br>Powered by AI</h1>
+      <p class="hero-sub">FinTwin AI monitors your money, predicts your future, alerts you before trouble hits — and roasts you when you're being reckless. Lovingly.</p>
+      <div class="hero-btns">
+        <button class="btn-glow" onclick="goTo('budget')">⚡ Set Budget to Start</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: BUDGET SETUP -->
+<div class="page" id="page-budget">
+  <div class="page-inner">
+    <div class="page-header">
+      <div class="page-tag">// plan · allocate · control</div>
+      <div class="page-title">Budget Setup & Allocation</div>
+      <div class="page-sub">Set your monthly income and allocate budgets by category. FinTwin enforces your limits.</div>
+    </div>
+    
+    <div class="grid-60-40" style="margin-bottom:20px">
+      <div class="card">
+        <div style="font-family:var(--font-display);font-weight:700;margin-bottom:20px">Income & Profile (Required)</div>
+        <div class="form-group">
+          <div class="form-label">💼 Total Monthly Budget</div>
+          <div class="input-prefix">
+            <div class="prefix-badge">₹</div>
+            <input type="number" class="form-input" id="b-total" placeholder="e.g. 50000" min="100">
+          </div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-label">Category Allocation Limit</div>
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;font-size:0.87rem"><span style="color:var(--text2)">Total Budget</span><span style="font-weight:600" id="bs-total">₹0</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.87rem"><span style="color:var(--text2)">Categories Allocated</span><span style="font-weight:600" id="bs-allocated">₹0</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.87rem;border-top:1px solid var(--border);padding-top:10px"><span style="color:var(--accent3);font-weight:600" id="bs-surplus-label">Unallocated</span><span style="font-weight:700;color:var(--accent3)" id="bs-surplus">₹0</span></div>
+        </div>
+        <p id="setup-error" style="color:var(--danger); font-size: 0.8rem; margin-top: 10px;" class="hidden">Categories exceed total budget!</p>
+        <button class="btn-primary" style="width:100%; margin-top: 20px" onclick="saveBudget()">💾 Set Budget & Unlock</button>
+      </div>
+    </div>
+
+    <!-- CATEGORY BUDGETS -->
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <div>
+          <div class="card-label">Allocations</div>
+          <div style="font-size:0.82rem;color:var(--text2);margin-top:4px">Breakdown your limits.</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="budget-progress-card">
+          <div class="budget-row">
+            <div class="budget-cat-name"><span style="width:10px;height:10px;border-radius:50%;background:#9b6dff;display:inline-block"></span>🍕 Food</div>
+            <input type="number" id="cat-food" value="0" class="form-input" style="width:120px;" placeholder="Amount">
+          </div>
+        </div>
+        <div class="budget-progress-card">
+          <div class="budget-row">
+            <div class="budget-cat-name"><span style="width:10px;height:10px;border-radius:50%;background:#4f8ef7;display:inline-block"></span>🚗 Travel</div>
+            <input type="number" id="cat-travel" value="0" class="form-input" style="width:120px;" placeholder="Amount">
+          </div>
+        </div>
+        <div class="budget-progress-card">
+          <div class="budget-row">
+            <div class="budget-cat-name"><span style="width:10px;height:10px;border-radius:50%;background:#ffc843;display:inline-block"></span>🛍️ Shopping</div>
+            <input type="number" id="cat-shopping" value="0" class="form-input" style="width:120px;" placeholder="Amount">
+          </div>
+        </div>
+        <div class="budget-progress-card">
+          <div class="budget-row">
+            <div class="budget-cat-name"><span style="width:10px;height:10px;border-radius:50%;background:#ffbe3d;display:inline-block"></span>🎉 Entertainment</div>
+            <input type="number" id="cat-entertainment" value="0" class="form-input" style="width:120px;" placeholder="Amount">
+          </div>
+        </div>
+        <div class="budget-progress-card">
+          <div class="budget-row">
+            <div class="budget-cat-name"><span style="width:10px;height:10px;border-radius:50%;background:#00e5a0;display:inline-block"></span>⚡ Bills</div>
+            <input type="number" id="cat-bills" value="0" class="form-input" style="width:120px;" placeholder="Amount">
+          </div>
+        </div>
+        <div class="budget-progress-card">
+          <div class="budget-row">
+            <div class="budget-cat-name"><span style="width:10px;height:10px;border-radius:50%;background:#ff5f7e;display:inline-block"></span>❤️ Love</div>
+            <input type="number" id="cat-love" value="0" class="form-input" style="width:120px;" placeholder="Amount">
+          </div>
+        </div>
+        <div class="budget-progress-card">
+          <div class="budget-row">
+            <div class="budget-cat-name"><span style="width:10px;height:10px;border-radius:50%;background:#00c8ff;display:inline-block"></span>🏥 Hospital</div>
+            <input type="number" id="cat-hospital" value="0" class="form-input" style="width:120px;" placeholder="Amount">
+          </div>
+        </div>
+        <div class="budget-progress-card">
+          <div class="budget-row">
+            <div class="budget-cat-name"><span style="width:10px;height:10px;border-radius:50%;background:#7a9acc;display:inline-block"></span>📦 Other</div>
+            <input type="number" id="cat-other" value="0" class="form-input" style="width:120px;" placeholder="Amount">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: DASHBOARD -->
+<div class="page" id="page-dashboard">
+  <div class="page-inner">
+    <div class="page-header">
+      <div class="page-tag">// overview · live data</div>
+      <div class="page-title">Financial Dashboard</div>
+      <div class="page-sub">Your complete financial picture, updated in real-time as you log expenses.</div>
+    </div>
+
+    <!-- KPI ROW -->
+    <div class="grid-4" style="margin-bottom:20px">
+      <div class="card-sm">
+        <div class="card-label">Total Allocated Budget</div>
+        <div class="card-value" style="color:var(--accent3)" id="d-income">₹0</div>
+        <div class="card-sub up">Monthly</div>
+      </div>
+      <div class="card-sm">
+        <div class="card-label">Spent</div>
+        <div class="card-value" id="d-spent" style="color:var(--accent4)">₹0</div>
+        <div class="card-sub warn" id="d-spent-pct">0% of budget</div>
+      </div>
+      <div class="card-sm">
+        <div class="card-label">Remaining Budget</div>
+        <div class="card-value" id="d-remaining" style="color:var(--accent)">₹0</div>
+        <div class="card-sub" id="d-remaining-sub" style="color:var(--text2)">Balance left</div>
+      </div>
+      <div class="card-sm">
+        <div class="card-label">Safe Daily Spending Limit</div>
+        <div class="card-value" id="d-daily-limit" style="color:var(--accent3)">₹0</div>
+        <div class="card-sub up" id="daily-sub">To survive</div>
+      </div>
+    </div>
+
+    <!-- TREND + DONUT -->
+    <div class="grid-60-40" style="margin-bottom:20px">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <div class="card-label">Spending Breakdown</div>
+        </div>
+        <div class="chart-wrapper" style="height:250px"><canvas id="chart-donut"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-label" style="text-align:center;margin-bottom:8px">Prediction & Future Check</div>
+        <div class="daily-card" style="margin-top: 20px;">
+          <div class="daily-amount" id="dash-prediction" style="font-size: 1.8rem">...</div>
+          <div class="daily-sub">AI Engine Prediction</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PAGE: ADD EXPENSE -->
+<div class="page" id="page-add">
+  <div class="page-inner">
+    <div class="page-header">
+      <div class="page-tag">// log · track · analyze</div>
+      <div class="page-title">Add Expense</div>
+      <div class="page-sub">Log a new expense. FinTwin will instantly analyze its impact and alert you if needed.</div>
+    </div>
+    <div class="grid-60-40">
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <div style="font-family:var(--font-display);font-weight:700;font-size:1rem;margin-bottom:20px">New Expense Entry</div>
+          <form id="add-form">
+              <div class="form-group">
+                <div class="form-label">💬 Expense Name</div>
+                <input type="text" class="form-input" id="exp-name" placeholder="e.g. Netflix" required>
+              </div>
+              <div class="form-group">
+                <div class="form-label">💸 Amount</div>
+                <div class="input-prefix">
+                  <div class="prefix-badge">₹</div>
+                  <input type="number" class="form-input" id="exp-amount" placeholder="0" min="1" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <div class="form-label">🏷️ Category</div>
+                <select class="form-input" id="exp-category" required>
+                    <option value="Food">🍔 Food</option>
+                    <option value="Travel">🚗 Travel</option>
+                    <option value="Shopping">🛍️ Shopping</option>
+                    <option value="Entertainment">🎉 Entertainment</option>
+                    <option value="Bills">⚡ Bills</option>
+                    <option value="Love">❤️ Love</option>
+                    <option value="Hospital">🏥 Hospital</option>
+                    <option value="Other">📦 Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <div class="form-label">📅 Date</div>
+                <input type="date" class="form-input" id="exp-date" required>
+              </div>
+              <div style="display:flex;gap:12px">
+                <button type="submit" class="btn-primary" style="flex:1">➕ Add Expense</button>
+              </div>
+          </form>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-label" style="margin-bottom:8px">Instant AI Feedback</div>
+          <div style="font-size:0.82rem;color:var(--text2);margin-bottom:16px">We process via API instantly</div>
+          
+          <div class="roast-box" id="impact-roast" style="display:none; font-family: var(--font-display)">
+             <!-- AI dynamic roast goes here -->
+          </div>
+          
+        </div>
+        
+        <!-- RECENT EXPENSES -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+            <div class="card-label">Recent Expenses</div>
+            <span class="badge badge-blue" id="exp-count">0 entries</span>
+          </div>
+          <div class="recent-expenses" id="recent-expenses-list">
+            <div style="font-size:0.82rem;color:var(--text2)">No expenses added yet.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: INSIGHTS -->
+<div class="page" id="page-insights">
+  <div class="page-inner">
+    <div class="page-header">
+      <div class="page-tag">// ai analysis · predictions · future</div>
+      <div class="page-title">AI Insights & Roasts</div>
+      <div class="page-sub">Your financial twin has been analyzing your patterns.</div>
+    </div>
+
+    <!-- FUTURE PREDICTION + FUTURE YOU -->
+    <div class="grid-60-40" style="margin-bottom:20px">
+      <div>
+        <div class="future-card" style="height: 100%;">
+          <div class="future-avatar-wrap">
+            <div class="future-avatar" id="future-avatar-face">🪞</div>
+            <div>
+              <div class="future-from">FROM: YOUR FINANCIAL TWIN</div>
+              <div class="future-name">Future You Assessment</div>
+            </div>
+          </div>
+          <div class="future-msg" id="future-msg" style="min-height: 150px;">
+            Awaiting expenses... Please log data to summon your financial twin.
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <!-- SMART SUGGESTIONS -->
+        <div class="card" style="height: 100%">
+          <div class="card-label" style="margin-bottom:6px">💡 Smart Suggestions</div>
+          <div style="font-size:0.82rem;color:var(--text2);margin-bottom:20px">Based on your recent API activities.</div>
+          
+          <div class="suggestion-card">
+            <div class="sug-icon" style="background:rgba(79,142,247,0.12)">🤖</div>
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:0.88rem;margin-bottom:3px">AI Regret Analysis</div>
+              <div class="sug-desc" id="sug-regret">Add an expense to calculate future regret.</div>
+            </div>
+          </div>
+
+          <div class="suggestion-card">
+            <div class="sug-icon" style="background:rgba(0,229,160,0.12)">🎯</div>
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:0.88rem;margin-bottom:3px">Pro Suggestion</div>
+              <div class="sug-desc" id="sug-advice">Awaiting data.</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SCRIPTS -->
+<script src="app.js?v=8"></script>
+</body>
+</html>
